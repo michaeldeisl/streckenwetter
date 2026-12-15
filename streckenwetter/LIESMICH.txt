@@ -13,3 +13,4 @@ Test nach dem Hochladen: https://<deine-adresse>.netlify.app/api/sync?ping=1
 muss {"ok":true,...} anzeigen.
 Stand 15.12.26
 neu
+neu
