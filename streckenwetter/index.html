@@ -162,7 +162,7 @@ const D=[
 ['(am Boden)','(at the surface)'],['Gelände bis','terrain up to'],['Feuchte','humidity'],['Bewölkung','cloud cover'],
 // Export / Import / Profile
 ['Gespeichert.','Saved.'],['Die Datei ist kein gültiges XML.','The file is not valid XML.'],['In der Datei wurden keine Routenpunkte gefunden.','No route points were found in the file.'],
-['Route aus „','Route from “'],['“ importiert. Berechne…','” imported. Calculating…'],['Import fehlgeschlagen:','Import failed:'],
+['Route aus „','Route from “'],['“ importiert. Berechne…','” imported. Calculating…'],['Import fehlgeschlagen:','Import failed:'],['KMZ-Datei kann in diesem Browser nicht entpackt werden. Bitte als .kml oder .fpl exportieren.','KMZ file cannot be unpacked in this browser. Please export as .kml or .fpl.'],['In der KMZ-Datei wurde keine KML-Datei gefunden.','No KML file found inside the KMZ file.'],
 ['erstellt. Im Teilen-Menü ForeFlight wählen (oder in der Dateien-App sichern).','created. Choose ForeFlight in the share menu (or save it in the Files app).'],
 ['Gespeichert als','Saved as'],['. In ForeFlight öffnen (z. B. per AirDrop oder über die Dateien-App).','. Open in ForeFlight (e.g. via AirDrop or the Files app).'],
 ['Höhen und Geschwindigkeit übernimmt ForeFlight aus .fpl-Dateien nicht.','ForeFlight does not take altitudes and speed from .fpl files.'],
@@ -305,7 +305,7 @@ html body .acrow{grid-template-columns:minmax(0,1fr)}html body .acrow details{ma
 .top h1{font-size:clamp(26px,5vw,38px)}
 .top p{margin:4px 0 0;opacity:.85;font-size:14px}
 </style>
-<header class="top"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h1>Streckenwetter Advanced</h1><select id="lang" data-noi18n aria-label="Sprache / Language" style="flex:none;width:auto;font-size:14px;padding:4px 6px;border-radius:6px"><option value="de">Deutsch</option><option value="en">English</option></select></div><p style="font-size:12px;opacity:.7;margin:2px 0 0">Version 15.12.2026 a</p><p>Vertikalschnitt entlang deiner Route: Wolken, Vereisung, Turbulenz, Wind und Gelände. Prototyp zum Testen.</p></div></header>
+<header class="top"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h1>Streckenwetter Advanced</h1><select id="lang" data-noi18n aria-label="Sprache / Language" style="flex:none;width:auto;font-size:14px;padding:4px 6px;border-radius:6px"><option value="de">Deutsch</option><option value="en">English</option></select></div><p style="font-size:12px;opacity:.7;margin:2px 0 0">Version 19.12.2026 a</p><p>Vertikalschnitt entlang deiner Route: Wolken, Vereisung, Turbulenz, Wind und Gelände. Prototyp zum Testen.</p></div></header>
 <div id="simbar" hidden style="background:#b45309;color:#fff;padding:10px 0;font-weight:600;position:sticky;top:0;z-index:1000"><div class="wrap">TESTMODUS – simulierte Wetterlage, keine echten Daten. Nicht für die Flugplanung verwenden.</div></div>
 
 <style>
@@ -18190,6 +18190,7 @@ try{const b=localStorage.getItem('sw.base');if(b&&BASES[b]||b==='ofm')$('base').
 function ptToken(name,lat,lon,type){
   const nm=String(name||'').toUpperCase().replace(/[^A-Z0-9\-]/g,'').slice(0,12);
   if(nm){const cs=PTS.get(nm);if(cs){const c=cs.find(c=>gcDist(c,{lat,lon})<(/AIRPORT/i.test(type||'')||c.apt?3:2));if(c)return nm}}
+  if(!nm){let best=null,bd=3;for(const cs of PTS.values())for(const c of cs){if(c.kind!=='Flugplatz'||Math.abs(c.lat-lat)>0.1)continue;const d=gcDist(c,{lat,lon});if(d<bd){bd=d;best=c}}if(best)return best.id}
   return (nm||'P')+'@'+lat.toFixed(5)+','+lon.toFixed(5);
 }
 function parseRouteFile(txt,fname){
@@ -18213,19 +18214,34 @@ function parseRouteFile(txt,fname){
   }else if(doc.getElementsByTagName('rtept').length||doc.getElementsByTagName('wpt').length||doc.getElementsByTagName('trkpt').length){ // GPX
     const tag=doc.getElementsByTagName('rtept').length?'rtept':doc.getElementsByTagName('wpt').length?'wpt':'trkpt';
     pts=[...doc.getElementsByTagName(tag)].map(e=>({name:T(e,'name'),lat:+e.getAttribute('lat'),lon:+e.getAttribute('lon')}));
-  }else{ // KML
-    const ls=doc.getElementsByTagName('LineString')[0];
-    if(ls)pts=T(ls,'coordinates').split(/\s+/).filter(Boolean).map(c=>{const [lo,la]=c.split(',').map(Number);return {name:'',lat:la,lon:lo}});
-    else pts=[...doc.getElementsByTagName('Placemark')].map(p=>{const pt=p.getElementsByTagName('Point')[0];if(!pt)return null;const [lo,la]=T(pt,'coordinates').split(',').map(Number);return {name:T(p,'name'),lat:la,lon:lo}}).filter(Boolean);
+  }else{ // KML (ForeFlight-Route, Google Earth, Track-Log)
+    const pc=s=>s.split(/\s+/).filter(Boolean).map(c=>{const [lo,la]=c.split(',').map(Number);return {name:'',lat:la,lon:lo}});
+    const named=[...doc.getElementsByTagName('Placemark')].map(p=>{const pt=p.getElementsByTagName('Point')[0];if(!pt)return null;const [lo,la]=T(pt,'coordinates').split(',').map(Number);return {name:T(p,'name'),lat:la,lon:lo}}).filter(Boolean);
+    const ls=[...doc.getElementsByTagName('LineString')].map(l=>pc(T(l,'coordinates'))).sort((a,b)=>b.length-a.length)[0];
+    const gx=[...doc.getElementsByTagName('*')].filter(e=>e.localName==='coord').map(e=>{const [lo,la]=e.textContent.trim().split(/\s+/).map(Number);return {name:'',lat:la,lon:lo}});
+    if(named.length>=2)pts=named;else if(ls&&ls.length>=2)pts=ls;else pts=gx;
   }
   pts=pts.filter(p=>isFinite(p.lat)&&isFinite(p.lon));
   if(pts.length>60){const k=Math.ceil(pts.length/60);pts=pts.filter((p,i)=>i%k===0||i===pts.length-1)}
   if(pts.length<2)throw new Error('In der Datei wurden keine Routenpunkte gefunden.');
   let n=0;return pts.map((p,i)=>ptToken(p.name||(i===0||i===pts.length-1?'':'P'+(++n)),p.lat,p.lon,p.type)).join(' ');
 }
+async function fileText(f){ // .kmz (ZIP) entpacken, sonst Text
+  const buf=new Uint8Array(await f.arrayBuffer());
+  if(!(buf[0]===0x50&&buf[1]===0x4B))return new TextDecoder().decode(buf);
+  const dv=new DataView(buf.buffer);let i=0;
+  while(i+30<buf.length&&dv.getUint32(i,true)===0x04034b50){
+    const meth=dv.getUint16(i+8,true),csz=dv.getUint32(i+18,true),nl=dv.getUint16(i+26,true),xl=dv.getUint16(i+28,true);
+    const name=new TextDecoder().decode(buf.subarray(i+30,i+30+nl)),st=i+30+nl+xl,data=buf.subarray(st,st+csz);
+    if(/\.kml$/i.test(name)){if(meth===0)return new TextDecoder().decode(data);
+      if(meth===8&&typeof DecompressionStream!=='undefined'){const s=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(s).text()}
+      throw new Error('KMZ-Datei kann in diesem Browser nicht entpackt werden. Bitte als .kml oder .fpl exportieren.')}
+    i=st+csz}
+  throw new Error('In der KMZ-Datei wurde keine KML-Datei gefunden.');
+}
 async function importFile(f){
-  try{const txt=await f.text();const r=parseRouteFile(txt,f.name);$('route').value=r;status('Route aus „'+f.name+'“ importiert. Berechne…');calc()}
-  catch(e){status('Import fehlgeschlagen: '+e.message+' (Datei „'+f.name+'“, '+Math.round(f.size/102.4)/10+' KB)',1)}
+  try{const txt=await fileText(f);const r=parseRouteFile(txt,f.name);$('route').value=r;status('Route aus „'+f.name+'“ importiert. Berechne…');calc()}
+  catch(e){status('Import fehlgeschlagen: '+e.message+' (Datei „'+f.name+'“, '+Math.round(f.size/102.4)/10+' KB)',1);try{$('status').scrollIntoView({behavior:'smooth',block:'center'})}catch(x){}}
 }
 $('impf').addEventListener('change',e=>{const f=e.target.files[0];if(f)importFile(f);e.target.value=''});
 ['dragover','dragenter'].forEach(t=>$('f').addEventListener(t,e=>{e.preventDefault();$('f').classList.add('drop')}));
