@@ -305,7 +305,7 @@ html body .acrow{grid-template-columns:minmax(0,1fr)}html body .acrow details{ma
 .top h1{font-size:clamp(26px,5vw,38px)}
 .top p{margin:4px 0 0;opacity:.85;font-size:14px}
 </style>
-<header class="top"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h1>Streckenwetter Advanced</h1><select id="lang" data-noi18n aria-label="Sprache / Language" style="flex:none;width:auto;font-size:14px;padding:4px 6px;border-radius:6px"><option value="de">Deutsch</option><option value="en">English</option></select></div><p style="font-size:12px;opacity:.7;margin:2px 0 0">Version 19.12.2026 a</p><p>Vertikalschnitt entlang deiner Route: Wolken, Vereisung, Turbulenz, Wind und Gelände. Prototyp zum Testen.</p></div></header>
+<header class="top"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h1>Streckenwetter Advanced</h1><select id="lang" data-noi18n aria-label="Sprache / Language" style="flex:none;width:auto;font-size:14px;padding:4px 6px;border-radius:6px"><option value="de">Deutsch</option><option value="en">English</option></select></div><p style="font-size:12px;opacity:.7;margin:2px 0 0">Version 20.12.2026 a</p><p>Vertikalschnitt entlang deiner Route: Wolken, Vereisung, Turbulenz, Wind und Gelände. Prototyp zum Testen.</p></div></header>
 <div id="simbar" hidden style="background:#b45309;color:#fff;padding:10px 0;font-weight:600;position:sticky;top:0;z-index:1000"><div class="wrap">TESTMODUS – simulierte Wetterlage, keine echten Daten. Nicht für die Flugplanung verwenden.</div></div>
 
 <style>
@@ -18215,10 +18215,13 @@ function parseRouteFile(txt,fname){
     const tag=doc.getElementsByTagName('rtept').length?'rtept':doc.getElementsByTagName('wpt').length?'wpt':'trkpt';
     pts=[...doc.getElementsByTagName(tag)].map(e=>({name:T(e,'name'),lat:+e.getAttribute('lat'),lon:+e.getAttribute('lon')}));
   }else{ // KML (ForeFlight-Route, Google Earth, Track-Log)
+    // namensraum-unabhängig (kml:, gx: usw.)
+    const ALL=[...doc.getElementsByTagName('*')],by=(root,n)=>(root===doc?ALL:[...root.getElementsByTagName('*')]).filter(e=>e.localName===n);
+    const TX=(el,n)=>{const x=by(el,n)[0];return x?x.textContent.trim():''};
     const pc=s=>s.split(/\s+/).filter(Boolean).map(c=>{const [lo,la]=c.split(',').map(Number);return {name:'',lat:la,lon:lo}});
-    const named=[...doc.getElementsByTagName('Placemark')].map(p=>{const pt=p.getElementsByTagName('Point')[0];if(!pt)return null;const [lo,la]=T(pt,'coordinates').split(',').map(Number);return {name:T(p,'name'),lat:la,lon:lo}}).filter(Boolean);
-    const ls=[...doc.getElementsByTagName('LineString')].map(l=>pc(T(l,'coordinates'))).sort((a,b)=>b.length-a.length)[0];
-    const gx=[...doc.getElementsByTagName('*')].filter(e=>e.localName==='coord').map(e=>{const [lo,la]=e.textContent.trim().split(/\s+/).map(Number);return {name:'',lat:la,lon:lo}});
+    const named=by(doc,'Placemark').map(p=>{const pt=by(p,'Point')[0];if(!pt)return null;const [lo,la]=TX(pt,'coordinates').split(',').map(Number);return {name:TX(p,'name'),lat:la,lon:lo}}).filter(Boolean);
+    const ls=by(doc,'LineString').map(l=>pc(TX(l,'coordinates'))).sort((a,b)=>b.length-a.length)[0];
+    const gx=by(doc,'coord').map(e=>{const [lo,la]=e.textContent.trim().split(/\s+/).map(Number);return {name:'',lat:la,lon:lo}});
     if(named.length>=2)pts=named;else if(ls&&ls.length>=2)pts=ls;else pts=gx;
   }
   pts=pts.filter(p=>isFinite(p.lat)&&isFinite(p.lon));
