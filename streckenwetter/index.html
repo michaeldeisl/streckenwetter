@@ -118,7 +118,7 @@ const D=[
 ['Das Tageskontingent von Open-Meteo (10.000 Abfragen) für deinen Internetanschluss ist aufgebraucht. Es wird um Mitternacht (UTC) zurückgesetzt, also um 1 Uhr österreichischer Zeit.','The daily Open-Meteo quota (10,000 requests) for your internet connection is used up. It resets at midnight UTC.'],
 ['Das Stundenkontingent von Open-Meteo (5.000 Abfragen) ist aufgebraucht. Wieder verfügbar ab etwa','The hourly Open-Meteo quota (5,000 requests) is used up. Available again from about'],
 ['Das Monatskontingent von Open-Meteo ist aufgebraucht. Für mehr Abfragen braucht es den bezahlten Zugang.','The monthly Open-Meteo quota is used up. More requests require paid access.'],
-['Minutenlimit von Open-Meteo erreicht','Open-Meteo per-minute limit reached'],['Open-Meteo ist gerade überlastet','Open-Meteo is currently overloaded'],
+['Minutenlimit von Open-Meteo erreicht','Open-Meteo per-minute limit reached'],['Datensparen: Höhendaten nur ±4000 ft um das Flugprofil (20 km um Abflug und Ziel ab Boden)','Data saver: upper-air data only ±4000 ft around the flight profile (from the ground within 20 km of departure and destination)'],['Spart etwa ein Drittel der Open-Meteo-Abfragen. Ausschalten, um die Wetterdaten über das volle Höhenband zu laden.','Saves about a third of Open-Meteo requests. Switch off to load weather data for the full altitude range.'],['nicht abgefragt (Datensparen)','not requested (data saver)'],['Modellbewölkung – keine Beobachtung','Model cloud – not an observation'],['realistisch','realistic'],['Wolkenuntergrenze nicht abgefragt (Datensparen)','cloud base not requested (data saver)'],['(Datensparen: Max. Reiseflughöhe + 4000 ft – für mehr Höhen Datensparen ausschalten)','(data saver: max. cruise altitude + 4000 ft – switch off data saver for more altitudes)'],['zur Höchsthöhe des Profils','up to the profile ceiling'],['Warte auf Open-Meteo-Kontingent (max. 600 Abfragen pro Minute), weiter in','Waiting for Open-Meteo quota (max. 600 requests per minute), continuing in'],['Open-Meteo ist gerade überlastet','Open-Meteo is currently overloaded'],
 ['neuer Versuch in','retrying in'],
 ['Geländekacheln fehlen, Rest über Open-Meteo:','terrain tiles missing, rest via Open-Meteo:'],['Geländekachel','Terrain tile'],['Zeitüberschreitung','timeout'],['ungültig','invalid'],['nicht geladen','not loaded'],
 ['Einige Höhenkarten waren nicht erreichbar','Some elevation tiles were not reachable'],
@@ -305,7 +305,7 @@ html body .acrow{grid-template-columns:minmax(0,1fr)}html body .acrow details{ma
 .top h1{font-size:clamp(26px,5vw,38px)}
 .top p{margin:4px 0 0;opacity:.85;font-size:14px}
 </style>
-<header class="top"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h1>Streckenwetter Advanced</h1><select id="lang" data-noi18n aria-label="Sprache / Language" style="flex:none;width:auto;font-size:14px;padding:4px 6px;border-radius:6px"><option value="de">Deutsch</option><option value="en">English</option></select></div><p style="font-size:12px;opacity:.7;margin:2px 0 0">Version 20.12.2026 a</p><p>Vertikalschnitt entlang deiner Route: Wolken, Vereisung, Turbulenz, Wind und Gelände. Prototyp zum Testen.</p></div></header>
+<header class="top"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h1>Streckenwetter Advanced</h1><select id="lang" data-noi18n aria-label="Sprache / Language" style="flex:none;width:auto;font-size:14px;padding:4px 6px;border-radius:6px"><option value="de">Deutsch</option><option value="en">English</option></select></div><p style="font-size:12px;opacity:.7;margin:2px 0 0">Version 20.12.2026 e</p><p>Vertikalschnitt entlang deiner Route: Wolken, Vereisung, Turbulenz, Wind und Gelände. Prototyp zum Testen.</p></div></header>
 <div id="simbar" hidden style="background:#b45309;color:#fff;padding:10px 0;font-weight:600;position:sticky;top:0;z-index:1000"><div class="wrap">TESTMODUS – simulierte Wetterlage, keine echten Daten. Nicht für die Flugplanung verwenden.</div></div>
 
 <style>
@@ -359,6 +359,7 @@ button.go:disabled{opacity:.6}
 <label>Flugregeln<select id="rules"><option>IFR</option><option>VFR</option></select></label>
 <label class="ifr">Sicherheitsabstand (IFR)<select id="buf"><option value="auto">Automatisch (1000 ft, Gebirge 2000 ft)</option><option value="1000">1000 ft</option><option value="2000">2000 ft</option></select></label>
 <label class="ifr chk"><span><input type="checkbox" id="autoMsa" checked> Höhe automatisch auf Mindesthöhe anheben</span></label>
+<label class="chk" title="Spart etwa ein Drittel der Open-Meteo-Abfragen. Ausschalten, um die Wetterdaten über das volle Höhenband zu laden."><span><input type="checkbox" id="dsave" checked> Datensparen: Höhendaten nur ±4000 ft um das Flugprofil (20 km um Abflug und Ziel ab Boden)</span></label>
 <button class="go" id="go" type="submit">Wetter für die Strecke berechnen</button>
 <div class="optbar"><span><b>Routenoptimierung</b> – sucht Strecke und Flughöhe mit den wenigsten Wettergefahren zwischen Abflug und Ziel der Route.</span><label style="flex-direction:row;align-items:center;gap:8px">Max. Umweg<select id="detour"><option value="10">10 %</option><option value="20">20 %</option><option value="30" selected>30 %</option><option value="50">50 %</option></select></label><label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="water" style="width:auto;min-height:0">Wege über Wasser minimieren</label><button type="button" class="symbtn" id="optgo" style="margin:0">Optimale Route suchen</button></div>
 </form>
@@ -392,7 +393,7 @@ button.go:disabled{opacity:.6}
 <div class="acts"><button type="button" class="symbtn" id="fplbtn">Als .fpl exportieren (ForeFlight / Garmin)</button><button type="button" class="symbtn" id="arbtn">Route kopieren und autorouter öffnen</button><span id="actmsg" class="mut" style="font-size:13px"></span></div>
 <div class="fig"><canvas id="cv"></canvas><div id="tip" class="tip" hidden></div></div>
 <div class="tog" id="tog">
-<label><input type="checkbox" data-k="cloud" checked>Wolken</label>
+<label><input type="checkbox" data-k="cloud" checked>Wolken</label><label><input type="checkbox" data-k="real">realistisch</label>
 <label><input type="checkbox" data-k="ice" checked>Vereisung</label>
 <label><input type="checkbox" data-k="turb" checked>Turbulenz</label>
 <label><input type="checkbox" data-k="iso" checked>Isothermen</label>
@@ -17587,12 +17588,23 @@ function destPt(p,b,dNM){const d=dNM/RE,br=b*D2R,p1=p.lat*D2R,l1=p.lon*D2R,p2=Ma
 function brg(a,b){const p1=a.lat*D2R,p2=b.lat*D2R,dl=(b.lon-a.lon)*D2R;return (Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl))/D2R+360)%360}
 
 /* ---------- Netz ---------- */
-async function getJSON(url,tries=4){if(/models=sim_/.test(url))return simJSON(url);if(isSim()&&/open-meteo\.com\/v1\/forecast/.test(url))return simJSON(url.replace(/models=[^&]*/,'models='+$('simsc').value));let r;try{r=await fetch(url)}catch(e){if(tries>0){await wait(5,'Keine Antwort von Open-Meteo');return getJSON(url,tries-1)}throw e}
+/* Open-Meteo erlaubt 600 gewichtete Abfragen pro Minute (Gewicht = Orte × Variablen/10).
+   Die App bremst sich selbst unter 520/min, damit das Limit gar nicht erst erreicht wird. */
+const OM_LOG=[];const OM_MAX=520;
+function omWeight(url){try{const u=new URL(url),n=(u.searchParams.get('latitude')||'').split(',').length,v=(u.searchParams.get('hourly')||'').split(',').length;return n*Math.max(1,v/10)}catch(e){return 1}}
+let OM_Q=Promise.resolve();
+function omThrottle(w){const job=OM_Q.then(async()=>{w=Math.min(w,OM_MAX);for(;;){const now=Date.now();while(OM_LOG.length&&now-OM_LOG[0][0]>61000)OM_LOG.shift();const used=OM_LOG.reduce((s,x)=>s+x[1],0);
+  if(used+w<=OM_MAX){OM_LOG.push([now,w]);return}
+  let need=used+w-OM_MAX,t=0;for(const [ts,ww] of OM_LOG){need-=ww;if(need<=0){t=ts+61000-now;break}}
+  const s=Math.max(1,Math.ceil(t/1000));status('Warte auf Open-Meteo-Kontingent (max. 600 Abfragen pro Minute), weiter in '+s+' s…');await new Promise(z=>setTimeout(z,Math.min(t,1000)+20))}});
+  OM_Q=job.catch(()=>{});return job}
+async function fetchT(url,ms=30000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{signal:c.signal})}finally{clearTimeout(t)}}
+async function getJSON(url,tries=4){if(/models=sim_/.test(url))return simJSON(url);if(isSim()&&/open-meteo\.com\/v1\/forecast/.test(url))return simJSON(url.replace(/models=[^&]*/,'models='+$('simsc').value));if(/api\.open-meteo\.com\/v1\/forecast/.test(url))await omThrottle(omWeight(url));let r;try{r=await fetchT(url)}catch(e){if(tries>0){await wait(5,'Keine Antwort von Open-Meteo');return getJSON(url,tries-1)}throw e}
   if(r.status===429){let why='';try{why=(await r.clone().json()).reason||''}catch(e){}
     if(/daily/i.test(why))throw new Error('Das Tageskontingent von Open-Meteo (10.000 Abfragen) für deinen Internetanschluss ist aufgebraucht. Es wird um Mitternacht (UTC) zurückgesetzt, also um 1 Uhr österreichischer Zeit.');
     if(/hourly/i.test(why)){const n=new Date();n.setMinutes(60,0,0);throw new Error('Das Stundenkontingent von Open-Meteo (5.000 Abfragen) ist aufgebraucht. Wieder verfügbar ab etwa '+tlocal(n.getTime())+' Uhr.')}
     if(/monthly/i.test(why))throw new Error('Das Monatskontingent von Open-Meteo ist aufgebraucht. Für mehr Abfragen braucht es den bezahlten Zugang.');
-    if(tries>0){await wait(60,'Minutenlimit von Open-Meteo erreicht');return getJSON(url,tries-1)}}
+    if(tries>0){OM_LOG.push([Date.now(),OM_MAX]);await wait(60,'Minutenlimit von Open-Meteo erreicht');status('Lade Wetterdaten…');return getJSON(url,tries-1)}}
   if(r.status>=500&&tries>0){await wait([5,15,30,45][4-tries]||30,'Open-Meteo ist gerade überlastet (HTTP '+r.status+')');return getJSON(url,tries-1)}if(!r.ok){let t='';try{t=(await r.json()).reason||''}catch(e){}throw new Error('HTTP '+r.status+(t?': '+t:''))}return r.json()}
 async function wait(sec,why){for(let s=sec;s>0;s--){status(why+', neuer Versuch in '+s+' s…');await new Promise(z=>setTimeout(z,1000))}}
 const CACHE={};
@@ -17641,33 +17653,56 @@ async function terrainOM(pts,prog){
   if(need.length)elSave();
   return pts.map(p=>C.get(key(p)));
 }
-/* Wetter-Zwischenspeicher auf einem 0,1°-Raster: Änderungen an der Route laden nur neue Rasterpunkte */
-const GC=new Map();
-async function weatherFor(samples,a,b,mdl,top,prog){
+/* Wetter-Zwischenspeicher auf einem 0,1°-Raster: Änderungen an der Route laden nur neue Rasterpunkte.
+   Gültig 60 min, auch über ein Neuladen der Seite hinweg (IndexedDB im Browser). */
+const GC=new Map(),WXTTL=60*60e3;
+const WXDB=(()=>{let p=null;const open=()=>p||(p=new Promise(res=>{try{const r=indexedDB.open('streckenwetter',1);r.onupgradeneeded=()=>r.result.createObjectStore('wx');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}}));
+  return {
+    async get(keys){const db=await open();if(!db||!keys.length)return [];return new Promise(res=>{const out=[];try{const os=db.transaction('wx','readonly').objectStore('wx');let n=keys.length;
+      for(const k of keys){const q=os.get(k);q.onsuccess=()=>{if(q.result)out.push([k,q.result]);if(--n===0)res(out)};q.onerror=()=>{if(--n===0)res(out)}}}catch(e){res(out)}})},
+    async put(list){const db=await open();if(!db||!list.length)return;try{const os=db.transaction('wx','readwrite').objectStore('wx');for(const [k,v] of list)os.put(v,k)}catch(e){}},
+    async purge(){const db=await open();if(!db)return;try{const lim=Date.now()-WXTTL;db.transaction('wx','readwrite').objectStore('wx').openCursor().onsuccess=e=>{const c=e.target.result;if(!c)return;if(!c.value||c.value.at<lim)c.delete();c.continue()}}catch(e){}}};
+})();
+WXDB.purge();
+// Höhenband (ft) -> Druckflächen: jeweils die nächste Fläche unter und über dem Band dazu, damit richtig interpoliert wird
+function lvIdx(lo,hi){const n=LEVELS.length;let i0=0,i1=n-1;for(let i=0;i<n;i++)if(LVH[LEVELS[i]]<=lo)i0=i;for(let i=0;i<n;i++)if(LVH[LEVELS[i]]>hi){i1=i;break}if(i1<=i0)i1=Math.min(n-1,i0+1);if(i1<=i0)i0=Math.max(0,i1-1);return [i0,i1]}
+const DSAVE=()=>{const e=document.getElementById('dsave');return !!(e&&e.checked)},DSR=4000,APTR=20/1.852; // Reserve ±4000 ft, Radius 20 km um Abflug und Ziel
+async function weatherFor(samples,a,b,mdl,band,prog){
+  // band: Zahl = volles Höhenband vom Boden bis zu dieser Höhe; Funktion (Punkt,i) -> [unten, oben] in ft.
   // Raster 0,1°. Fehlt ein Punkt, wird ein gültiger Nachbarpunkt (max. 0,1° entfernt, etwa die Maschenweite der Modelle) verwendet – das spart Abfragen.
-  const kf=(la,lo)=>la.toFixed(1)+','+lo.toFixed(1),ok=k=>{const c=GC.get(mdl+'|'+k);return c&&c.a<=a&&c.b>=b&&c.top>=top&&Date.now()-c.at<30*60e3};
-  const need=[],seen=new Set(),use=samples.map(p=>{const la=Math.round(p.lat*10)/10,lo=Math.round(p.lon*10)/10,k=kf(la,lo);if(ok(k))return k;
-    let best=null,bd=1e9;for(const dy of [-0.1,0,0.1])for(const dx of [-0.1,0,0.1]){const kk=kf(la+dy,lo+dx);if(ok(kk)){const d=(la+dy-p.lat)**2+((lo+dx-p.lon)*Math.cos(p.lat*D2R))**2;if(d<bd){bd=d;best=kk}}}
-    if(best)return best;if(!seen.has(k)){seen.add(k);need.push({k,lat:la,lon:lo})}return k});
-  if(need.length){const fa=a-3600e3,fb=b+3*3600e3,tp=Math.max(top,25000);const H=await model(need,fa,fb,mdl,tp,prog);need.forEach((n,i)=>GC.set(mdl+'|'+n.k,{a:fa,b:fb,top:tp,at:Date.now(),H:H[i]}))}
+  const kf=(la,lo)=>la.toFixed(1)+','+lo.toFixed(1),R=samples.map((p,i)=>{const [lo,hi]=typeof band==='function'?band(p,i):[0,band+3000];return lvIdx(lo,hi)});
+  const live=c=>c&&c.a<=a&&c.b>=b&&c.i0!=null&&Date.now()-c.at<WXTTL,okc=(k,r)=>{const c=GC.get(mdl+'|'+k);return live(c)&&c.i0<=r[0]&&c.i1>=r[1]};
+  const grid=samples.map(p=>[Math.round(p.lat*10)/10,Math.round(p.lon*10)/10]);
+  if(!/^sim_/.test(mdl)){const want=new Set();for(const [la,lo] of grid)for(const dy of [-0.1,0,0.1])for(const dx of [-0.1,0,0.1]){const k=mdl+'|'+kf(la+dy,lo+dx);if(!live(GC.get(k)))want.add(k)}
+    for(const [k,v] of await WXDB.get([...want]))if(live(v)&&!live(GC.get(k)))GC.set(k,v)}
+  const need=new Map(),use=samples.map((p,i)=>{const r=R[i],[la,lo]=grid[i],k=kf(la,lo);if(okc(k,r))return k;
+    let best=null,bd=1e9;for(const dy of [-0.1,0,0.1])for(const dx of [-0.1,0,0.1]){const kk=kf(la+dy,lo+dx);if(okc(kk,r)){const d=(la+dy-p.lat)**2+((lo+dx-p.lon)*Math.cos(p.lat*D2R))**2;if(d<bd){bd=d;best=kk}}}
+    if(best)return best;
+    let n=need.get(k);if(!n){n={k,lat:la,lon:lo,i0:r[0],i1:r[1]};const c=GC.get(mdl+'|'+k);if(live(c)){n.i0=Math.min(n.i0,c.i0);n.i1=Math.max(n.i1,c.i1)}need.set(k,n)}
+    else{n.i0=Math.min(n.i0,r[0]);n.i1=Math.max(n.i1,r[1])}return k});
+  if(need.size){const arr=[...need.values()],fa=a-3600e3,fb=b+3*3600e3,H=await model(arr,fa,fb,mdl,prog),now=Date.now(),put=[];
+    arr.forEach((n,i)=>{const e={a:fa,b:fb,i0:n.i0,i1:n.i1,at:now,H:H[i]};GC.set(mdl+'|'+n.k,e);put.push([mdl+'|'+n.k,e])});
+    if(!/^sim_/.test(mdl))WXDB.put(put)}
   return use.map(k=>GC.get(mdl+'|'+k).H);
 }
-async function model(samples,t0,t1,mdl,top,prog){
-  const lv=[];for(const L of LEVELS){lv.push(L);if(LVH[L]>top+3000)break}
-  const hv=[];for(const L of lv)for(const v of LVARS)if(v!=='geopotential_height')hv.push(v+'_'+L+'hPa');hv.push(...SVARS,'pressure_msl');
-  const res=[];const CH=20;
-  for(let i=0;i<samples.length;i+=CH){
-    const c=samples.slice(i,i+CH);prog(i/samples.length);
-    const url='https://api.open-meteo.com/v1/forecast?latitude='+c.map(p=>p.lat.toFixed(3)).join(',')+'&longitude='+c.map(p=>p.lon.toFixed(3)).join(',')+'&hourly='+hv.join(',')+'&models='+mdl+'&wind_speed_unit=kn&timezone=GMT&start_hour='+isoH(t0)+'&end_hour='+isoH(t1);
-    let j=await getJSON(url);if(!Array.isArray(j))j=[j];
-    for(const k of j){const h=k.hourly;
-      // Höhe der Druckflächen nach der barometrischen Höhenformel aus Bodendruck und Temperaturprofil
-      if(!h['geopotential_height_'+lv[0]+'hPa']&&h.pressure_msl){for(const L of lv)h['geopotential_height_'+L+'hPa']=[];
-        h.time.forEach((_,ti)=>{let p=h.pressure_msl[ti],T=(h.temperature_2m[ti]??15)+273.15,z=0;
-          for(const L of lv){const TL=(h['temperature_'+L+'hPa'][ti]??T-273.15)+273.15;
-            if(p==null){h['geopotential_height_'+L+'hPa'].push(null);continue}
-            z+=287.05/9.80665*(T+TL)/2*Math.log(p/L);p=L;T=TL;h['geopotential_height_'+L+'hPa'].push(Math.round(z))}})}
-      res.push({t:h.time.map(s=>Date.parse(s+'Z')),v:h})}
+async function model(samples,t0,t1,mdl,prog){
+  // Punkte mit gleichem Höhenband werden gemeinsam abgefragt (bis 20 Orte pro Abfrage)
+  const res=new Array(samples.length),G=new Map();samples.forEach((s,i)=>{const k=s.i0+'-'+s.i1;if(!G.has(k))G.set(k,[]);G.get(k).push(i)});
+  const CH=20;let done=0;
+  for(const idx of G.values()){const s0=samples[idx[0]],lv=LEVELS.slice(s0.i0,s0.i1+1);
+    const hv=[];for(const L of lv)for(const v of LVARS)if(v!=='geopotential_height')hv.push(v+'_'+L+'hPa');hv.push(...SVARS,'pressure_msl');
+    for(let i=0;i<idx.length;i+=CH){
+      const ci=idx.slice(i,i+CH),c=ci.map(n=>samples[n]);prog(done/samples.length);done+=c.length;
+      const url='https://api.open-meteo.com/v1/forecast?latitude='+c.map(p=>p.lat.toFixed(3)).join(',')+'&longitude='+c.map(p=>p.lon.toFixed(3)).join(',')+'&hourly='+hv.join(',')+'&models='+mdl+'&wind_speed_unit=kn&timezone=GMT&start_hour='+isoH(t0)+'&end_hour='+isoH(t1);
+      let j=await getJSON(url);if(!Array.isArray(j))j=[j];
+      j.forEach((k,n)=>{const h=k.hourly;
+        // Höhe der Druckflächen nach der barometrischen Höhenformel aus Bodendruck und Temperaturprofil
+        if(!h['geopotential_height_'+lv[0]+'hPa']&&h.pressure_msl){for(const L of lv)h['geopotential_height_'+L+'hPa']=[];
+          h.time.forEach((_,ti)=>{let p=h.pressure_msl[ti],T=(h.temperature_2m[ti]??15)+273.15,z=0;
+            for(const L of lv){const TL=(h['temperature_'+L+'hPa'][ti]??T-273.15)+273.15;
+              if(p==null){h['geopotential_height_'+L+'hPa'].push(null);continue}
+              z+=287.05/9.80665*(T+TL)/2*Math.log(p/L);p=L;T=TL;h['geopotential_height_'+L+'hPa'].push(Math.round(z))}})}
+        res[ci[n]]={t:h.time.map(s=>Date.parse(s+'Z')),v:h,lvr:[s0.i0,s0.i1]}})}
   }
   return res;
 }
@@ -17779,7 +17814,7 @@ function layerTurb(lv,i){
 }
 
 /* ---------- Hauptberechnung ---------- */
-let S=null;const show={cloud:1,ice:1,turb:1,iso:1,wind:1,sym:1};
+let S=null;const show={cloud:1,real:0,ice:1,turb:1,iso:1,wind:1,sym:1};
 
 /* ---------- Leistungsdaten aus dem Flughandbuch (SR22T, POH P/N 13772-005E, Kapitel 5) ---------- */
 const PERF={sr22t:{label:'SR22T (POH 13772-005E)',usable:92,taxi:1.5,acKt:2,climbIas:120,
@@ -17837,6 +17872,8 @@ function computeGrid(st){
   st.nb=nb;
   for(let i=0;i<samples.length;i++){
     const s=samples[i],H=st.H[i],lv=column(H,s.t);s.lv=lv;
+    // Datensparen: außerhalb der abgefragten Druckflächen gibt es keine Daten (wird im Schnitt grau schraffiert)
+    const lr=H.lvr||[0,LEVELS.length-1];s.nqLo=lr[0]>0&&lv.length?lv[0].z:-1e9;s.nqHi=lr[1]<LEVELS.length-1&&lv.length?lv[lv.length-1].z:1e9;s.ceilNQ=s.nqLo>s.ter+300;
     const T=new Float32Array(nb),CC=new Float32Array(nb),RH=new Float32Array(nb),U=new Float32Array(nb),V=new Float32Array(nb),IC=new Uint8Array(nb),TB=new Uint8Array(nb),WHY=new Uint8Array(nb);
     const cape=vAt(H,'cape',s.t)||0,gust=vAt(H,'wind_gusts_10m',s.t)||0,pr=vAt(H,'precipitation',s.t)||0,t2=vAt(H,'temperature_2m',s.t),wc=Math.round(vAt(H,'weather_code',s.t)||0);
     const w700=atAlt(lv,10000);const ws700=w700?Math.hypot(w700.u,w700.v):0;
@@ -17846,6 +17883,7 @@ function computeGrid(st){
       const h=b*BIN;if(h<s.ter){IC[b]=255;continue}
       const x=atAlt(lv,h);if(!x)continue;
       T[b]=x.T;CC[b]=x.cc;RH[b]=x.rh;U[b]=x.u;V[b]=x.v;
+      if(h<s.nqLo||h>s.nqHi){IC[b]=255;CC[b]=0;continue}
       IC[b]=icing(x.T,x.rh,x.cc);
       if(x.T>0.5&&h>s.ter+500)warmAloft=true;
       if(ceil==null&&x.cc>=60&&h>s.ter+100)ceil=h;
@@ -17860,7 +17898,7 @@ function computeGrid(st){
     const ts=[95,96,99].includes(wc)||cape>=1000;
     const vis=vAt(H,'visibility',s.t);const td=vAt(H,'dew_point_2m',s.t);
     const cagl=ceil!=null?ceil-s.ter:null,vk=vis!=null?vis/1000:null;
-    let cat=0;if((cagl!=null&&cagl<3000)||(vk!=null&&vk<8))cat=1;if((cagl!=null&&cagl<1000)||(vk!=null&&vk<5))cat=2;if((cagl!=null&&cagl<500)||(vk!=null&&vk<1.5))cat=3;
+    let cat=0;if((cagl!=null&&cagl<3000&&!s.ceilNQ)||(vk!=null&&vk<8))cat=1;if((cagl!=null&&cagl<1000&&!s.ceilNQ)||(vk!=null&&vk<5))cat=2;if((cagl!=null&&cagl<500&&!s.ceilNQ)||(vk!=null&&vk<1.5))cat=3;
     Object.assign(s,{T,CC,RH,U,V,IC,TB,WHY,cape,gust,pr,t2,td,wc,fz,ts,vis:vk,ceil,cat,frz:vAt(H,'freezing_level_height',s.t)});
   }
 }
@@ -17931,6 +17969,7 @@ function render(){
   const lo=st.msa?Math.ceil(st.msa.rmsa/1000)*1000:Math.ceil((terMax+1000)/1000)*1000,hi=Math.min(st.top-1000,st.rules==='VFR'?Math.min(st.top,12500):st.top,st.ac?st.ac.max:1e9);
   const cand=[];
   for(let a=lo;a<=hi;a+=1000){
+    if(smp.some(s=>{const hh=Math.min(a,Math.max(s.alt,s.ter));return hh<s.nqLo-1||hh>s.nqHi+1||(s.d>APTR&&D-s.d>APTR&&(a<s.nqLo-1||a>s.nqHi+1))}))continue; // Datensparen: nur Höhen mit abgefragten Daten
     const r=hazardsAt(st,s=>Math.min(a,Math.max(s.alt,s.ter)));let w=0,n=0;
     for(let i=0;i<smp.length-1;i++){const s=smp[i],b=clamp(Math.round(a/BIN),0,st.nb-1),trk=brg(s,smp[i+1])*D2R,len=smp[i+1].d-s.d;w+=(s.U[b]*Math.sin(trk)+s.V[b]*Math.cos(trk))*len;n+=len}
     const cl=smp.reduce((m,s)=>{const b=clamp(Math.round(a/BIN),0,st.nb-1);return m+(s.CC[b]>=60?1:0)},0)/smp.length;
@@ -17949,7 +17988,7 @@ function render(){
   const wps=smp.filter(s=>s.wp);
   $('legs').innerHTML='<table class="stack"><thead><tr><th>Punkt</th><th class="n">NM</th><th class="n">Zeit</th><th class="n">Wind / OAT</th><th>Boden</th></tr></thead><tbody>'+wps.map(s=>{
     const b=clamp(Math.round(Math.max(s.alt,s.ter+500)/BIN),0,st.nb-1),ws=Math.hypot(s.U[b],s.V[b]),wd=(Math.atan2(-s.U[b],-s.V[b])/D2R+360)%360;
-    const surf=(s.ceil!=null?'Wolken ab '+fmt(Math.round((s.ceil-s.ter)/100)*100)+' ft GND':'keine tiefen Wolken')+(s.vis!=null?', Sicht '+(s.vis>=10?'≥10':s.vis.toFixed(1))+' km':'')+(s.gust>=20?', Böen '+Math.round(s.gust)+' kt':'');
+    const surf=(s.ceilNQ?'Wolkenuntergrenze nicht abgefragt (Datensparen)':s.ceil!=null?'Wolken ab '+fmt(Math.round((s.ceil-s.ter)/100)*100)+' ft GND':'keine tiefen Wolken')+(s.vis!=null?', Sicht '+(s.vis>=10?'≥10':s.vis.toFixed(1))+' km':'')+(s.gust>=20?', Böen '+Math.round(s.gust)+' kt':'');
     return '<tr><td><b>'+esc(s.wp)+'</b> <small>'+esc((s.kind||'')+(s.via?' · via '+s.via:''))+'</small><br><small>'+fl(s.alt)+(st.msa&&s!==smp[smp.length-1]?' · MSA bis nächster Punkt '+fmt(Math.max(...smp.filter(q=>q.leg===s.leg).map(q=>q.msa)))+' ft':'')+'</small></td><td class="n">'+fmt(s.d)+'</td><td class="n">'+tloc(s.t)+'</td><td class="n">'+String(Math.round(wd/10)*10).padStart(3,'0')+'°/'+Math.round(ws)+' kt<br>'+Math.round(s.T[b])+' °C</td><td>'+esc(surf)+' <small>'+['VFR','MVFR','IFR','LIFR'][s.cat]+'</small></td></tr>'}).join('')+'</tbody></table>';
   draw();
 }
@@ -17998,16 +18037,16 @@ function polyCenters(geom){const out=[];for(const poly of geom.coordinates){cons
 
 function buildField(st){
   const smp=st.samples,D=smp[smp.length-1].d,H=st.nb,W=Math.max(60,Math.min(260,smp.length*7));
-  const cl=new Float32Array(W*H),ic=new Float32Array(W*H),tb=new Float32Array(W*H),wy=new Uint8Array(W*H),pr=new Float32Array(W),ter=new Float32Array(W);
+  const cl=new Float32Array(W*H),ic=new Float32Array(W*H),tb=new Float32Array(W*H),wy=new Uint8Array(W*H),pr=new Float32Array(W),ter=new Float32Array(W),cp=new Float32Array(W);
   const tp=st.terPts;let k=0,q=0;
   for(let j=0;j<W;j++){const d=j/(W-1)*D;while(k<smp.length-2&&smp[k+1].d<d)k++;const a=smp[k],b=smp[k+1]||a,f=b.d>a.d?clamp((d-a.d)/(b.d-a.d),0,1):0;
     while(q<tp.length-2&&tp[q+1].d<d)q++;const ta=tp[q],tb2=tp[q+1]||ta,tf=tb2.d>ta.d?clamp((d-ta.d)/(tb2.d-ta.d),0,1):0;const th=ta.h+(tb2.h-ta.h)*tf;ter[j]=th;
-    pr[j]=(a.pr||0)+((b.pr||0)-(a.pr||0))*f;
+    pr[j]=(a.pr||0)+((b.pr||0)-(a.pr||0))*f;cp[j]=(a.cape||0)+((b.cape||0)-(a.cape||0))*f;
     for(let r=0;r<H;r++){const bin=H-1-r,h=bin*BIN,i=r*W+j;if(h<th)continue;
       const va=a.IC[bin]===255?0:1,vb=b.IC[bin]===255?0:1;
       const m=(x,y)=>va&&vb?x+(y-x)*f:va?x:vb?y:0;
       cl[i]=m(a.CC[bin],b.CC[bin]);ic[i]=m(a.IC[bin]===255?0:a.IC[bin],b.IC[bin]===255?0:b.IC[bin]);tb[i]=m(a.TB[bin],b.TB[bin]);wy[i]=(a.TB[bin]?a.WHY[bin]:0)|(b.TB[bin]?b.WHY[bin]:0)}}
-  const F={W,H,D,cl,ic,tb,wy,pr,ter};
+  const F={W,H,D,cl,ic,tb,wy,pr,ter,cp};
   if(window.d3&&d3.blur2&&d3.contours){
     const ib=Float32Array.from(ic),tbb=Float32Array.from(tb);d3.blur2({data:ib,width:W,height:H},1.6);d3.blur2({data:tbb,width:W,height:H},1.6);
     F.icC=d3.contours().size([W,H]).smooth(true).thresholds([0.45,1.45,2.4])(ib);
@@ -18017,6 +18056,27 @@ function buildField(st){
 }
 function layer(F,fn){const c=document.createElement('canvas');c.width=F.W;c.height=F.H;const x=c.getContext('2d'),im=x.createImageData(F.W,F.H);
   for(let i=0;i<F.W*F.H;i++){const v=fn(i);if(!v)continue;im.data[i*4]=v[0];im.data[i*4+1]=v[1];im.data[i*4+2]=v[2];im.data[i*4+3]=v[3]}x.putImageData(im,0,0);return c}
+/* Realistische Wolken: aus vielen weichen Wolkenballen gezeichnet. Dichte = Modellbewölkung, Form nach Labilität (CAPE):
+   Schichtwolken flach, Quellwolken rund, Gewittertürme groß und rötlich-grau. Zufall mit festem Startwert, damit nichts flackert. */
+function realClouds(F,pw,ph,dark){
+  const key=pw+'x'+ph+(dark?'d':'l');if(F.real&&F.real.key===key)return F.real.c;
+  const c=document.createElement('canvas'),dpr=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(pw*dpr);c.height=Math.round(ph*dpr);const x=c.getContext('2d');x.scale(dpr,dpr);
+  let seed=12345;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const at=(px,py)=>{const gx=clamp(px/pw*(F.W-1),0,F.W-1.001),gy=clamp(py/ph*F.H-0.5,0,F.H-1.001),j=Math.floor(gx),r=Math.floor(gy),fx=gx-j,fy=gy-r,q=(rr,jj)=>F.cl[rr*F.W+jj];
+    return q(r,j)*(1-fx)*(1-fy)+q(r,j+1)*fx*(1-fy)+q(r+1,j)*(1-fx)*fy+q(r+1,j+1)*fx*fy};
+  const cape=px=>{const gx=clamp(px/pw*(F.W-1),0,F.W-1.001),j=Math.floor(gx),f=gx-j;return F.cp[j]*(1-f)+F.cp[j+1]*f};
+  const P=[],N=Math.round(pw*ph/10/Math.pow(clamp(pw/1000,0.45,1),2));
+  for(let i=0;i<N;i++){const px=rnd()*pw,py=rnd()*ph,cc=at(px,py);if(cc<25)continue;const pa=0.12*Math.pow((cc-25)/75,1.1);if(rnd()>pa)continue;
+    const cpv=cape(px),conv=cpv>=300&&cc>=45,cb=cpv>=1000&&cc>=45,k=(0.7+0.6*rnd())*clamp(pw/1000,0.45,1);
+    const rx=(cb?34:conv?22:30)*k,ry=(cb?32:conv?20:12)*k;P.push({px,py,rx,ry,cb,conv,a:0.7+0.3*Math.min(1,(cc-22)/40)})}
+  P.sort((p,q)=>q.py-p.py); // von unten nach oben: obere Ballen liegen vorne, helle Oberseiten
+  for(const p of P){
+    const base=p.cb?(dark?[120,95,100]:[176,150,152]):(dark?[112,124,148]:[150,162,184]),top=p.cb?(dark?[210,190,190]:[246,228,226]):(dark?[232,236,246]:[255,255,255]);
+    x.save();x.translate(p.px,p.py);x.scale(1,p.ry/p.rx);
+    let gr=x.createRadialGradient(0,p.rx*0.35,0,0,p.rx*0.35,p.rx);gr.addColorStop(0,'rgba('+base+','+(0.55*p.a)+')');gr.addColorStop(1,'rgba('+base+',0)');x.fillStyle=gr;x.beginPath();x.arc(0,p.rx*0.35,p.rx,0,7);x.fill();
+    gr=x.createRadialGradient(-p.rx*0.2,-p.rx*0.35,p.rx*0.05,0,0,p.rx);gr.addColorStop(0,'rgba('+top+','+(0.95*p.a)+')');gr.addColorStop(0.55,'rgba('+top.map((v,i)=>Math.round(v*0.93+base[i]*0.07))+','+(0.8*p.a)+')');gr.addColorStop(1,'rgba('+base+',0)');
+    x.fillStyle=gr;x.beginPath();x.arc(0,0,p.rx,0,7);x.fill();x.restore()}
+  F.real={key,c};return c}
 function draw(){
   if(!S||!S.samples[0].T)return;
   const st=S,smp=st.samples,D=smp[smp.length-1].d;
@@ -18038,12 +18098,16 @@ function draw(){
   const sky=g.createLinearGradient(0,T,0,T+ph);sky.addColorStop(0,dark?'#0c1730':'#5f9be0');sky.addColorStop(1,dark?'#173158':'#a8cdf2');g.fillStyle=sky;g.fillRect(L,T,pw,ph);
   const half=pw/(F.W-1)/2,ix=X(0)-half,iw=pw+2*half,iy=Y((F.H-0.5)*BIN),ih=Y(-0.5*BIN)-iy;
   const soft=('filter' in g);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
-  if(show.cloud){if(soft)g.filter='blur('+Math.max(1.5,pw/F.W*0.6)+'px)';g.drawImage(F.lay.cl,ix,iy,iw,ih);g.filter='none'}
+  if(show.cloud&&show.real){g.fillStyle=dark?'rgba(8,25,55,.35)':'rgba(20,70,130,.38)';g.fillRect(L,T,pw,ph);g.drawImage(realClouds(F,pw,ph,dark),L,T,pw,ph)}
+  else if(show.cloud){if(soft)g.filter='blur('+Math.max(1.5,pw/F.W*0.6)+'px)';g.drawImage(F.lay.cl,ix,iy,iw,ih);g.filter='none'}
   const gx=x=>X(clamp((x-0.5)/(F.W-1),0,1)*D),gy=y=>Y((F.H-0.5-y)*BIN);
   const path=geom=>{g.beginPath();for(const poly of geom.coordinates)for(const ring of poly){ring.forEach(([x,y],n)=>n?g.lineTo(gx(x),gy(y)):g.moveTo(gx(x),gy(y)));g.closePath()}};
   if(show.ice){
     if(F.icC){const fill=['rgba(170,225,255,.55)','rgba(80,150,230,.6)','rgba(95,45,170,.65)'],line=['#1b6fe6','#0b2a6b','#3d0f7a'];
-      F.icC.forEach((c,n)=>{if(!c.coordinates.length)return;path(c);g.fillStyle=fill[n];g.fill('evenodd');g.strokeStyle=line[n];g.lineWidth=n?2.2:1.6;g.stroke()})}
+      if(show.cloud&&show.real){ // realistische Wolken: deckende Fläche wie in der schematischen Darstellung, kräftige Kontur mit weißem Rand, damit die Gefahr vor den Wolken klar bleibt
+        F.icC.forEach((c,n)=>{if(!c.coordinates.length)return;path(c);g.fillStyle=['rgba(170,225,255,.92)','rgba(80,150,230,.9)','rgba(95,45,170,.9)'][n];g.fill('evenodd');
+          g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=(n?3.4:2.8)+3;g.stroke();g.strokeStyle=line[n];g.lineWidth=n?3.4:2.8;g.stroke()})}
+      else F.icC.forEach((c,n)=>{if(!c.coordinates.length)return;path(c);g.fillStyle=fill[n];g.fill('evenodd');g.strokeStyle=line[n];g.lineWidth=n?2.2:1.6;g.stroke()})}
     else{if(soft)g.filter='blur(2px)';g.drawImage(F.lay.ic,ix,iy,iw,ih);g.filter='none'}
   }
   if(show.turb){
@@ -18061,6 +18125,13 @@ function draw(){
       const x=X(s.d);if(hh!=null&&hh<=st.top){const y=Y(hh);if(on)g.lineTo(x,y);else g.moveTo(x,y);on=true;pts.push([x,y])}else on=false});
     g.stroke();g.setLineDash([]);if(pts.length){const p=pts[Math.floor(pts.length*(iso===0?0.45:iso===-10?0.62:0.78))];isoLab.push([p[0],p[1],(iso===0?'0':'−'+(-iso))+' °C',col])}}
   }
+  // Datensparen: nicht abgefragte Höhen grau schraffieren
+  if(smp.some(s=>s.nqHi<st.top||s.nqLo>0)){const hp=document.createElement('canvas');hp.width=hp.height=10;const hg=hp.getContext('2d');hg.fillStyle=dark?'rgba(40,46,60,.82)':'rgba(205,210,220,.85)';hg.fillRect(0,0,10,10);hg.strokeStyle=dark?'rgba(150,160,180,.55)':'rgba(120,128,145,.6)';hg.lineWidth=1.2;hg.beginPath();hg.moveTo(0,10);hg.lineTo(10,0);hg.moveTo(-3,3);hg.lineTo(3,-3);hg.moveTo(7,13);hg.lineTo(13,7);hg.stroke();
+    g.fillStyle=g.createPattern(hp,'repeat');let big=null;
+    smp.forEach((s,i)=>{const xa=i?(X(smp[i-1].d)+X(s.d))/2:X(0),xb=i<smp.length-1?(X(s.d)+X(smp[i+1].d))/2:X(D);
+      if(s.nqHi<st.top){const y=Y(s.nqHi);g.fillRect(xa,T,xb-xa+0.6,y-T);const xm=(xa+xb)/2;if(y-T>24&&(!big||Math.abs(xm-(L+pw/2))<Math.abs(big.x-(L+pw/2))))big={x:xm,y:T+14,h:y-T}}
+      if(s.nqLo>0){const y=Y(Math.min(s.nqLo,st.top));g.fillRect(xa,y,xb-xa+0.6,T+ph-y)}});
+    geo.nqLab=big&&big.h>18?big:null}else geo.nqLab=null;
   // Gelände
   const tg=g.createLinearGradient(0,T,0,T+ph);tg.addColorStop(0,dark?'#7a5a3a':'#8a6440');tg.addColorStop(1,dark?'#3a2a1c':'#5a3d22');
   g.fillStyle=tg;g.beginPath();g.moveTo(X(0),Y(0));for(const p of st.terPts)g.lineTo(X(p.d),Y(Math.min(p.h,st.top)));g.lineTo(X(D),Y(0));g.closePath();g.fill();
@@ -18086,11 +18157,13 @@ function draw(){
     for(const rn of wxRuns(smp,x=>x.ts?'ts':null)){const x=(X(rn.a)+X(rn.b))/2;if(ok(x,T+16))put('ts',x,T+16,'NM '+fmt(rn.a)+'–'+fmt(rn.b))}
     for(const rn of wxRuns(smp,x=>x.fz?'fzra':sfcWx(x))){const x=(X(rn.a)+X(rn.b))/2,y=Y(Math.min(st.top*0.9,rn.h+1200));if(ok(x,y))put(rn.k,x,y,'NM '+fmt(rn.a)+'–'+fmt(rn.b)+' (am Boden)')}
   }
+  if(show.cloud&&show.real){const t='Modellbewölkung – keine Beobachtung';g.font='600 '+(pw<420?9:10)+'px Inter,sans-serif';g.textAlign='right';const w=g.measureText(t).width+10;g.fillStyle='rgba(255,255,255,.85)';g.fillRect(L+pw-w-4,T+ph-20,w,16);g.fillStyle='#3a4357';g.fillText(t,L+pw-9,T+ph-8)}
+  if(geo.nqLab){const t='nicht abgefragt (Datensparen)';g.font='600 11px Inter,sans-serif';g.textAlign='center';const w=g.measureText(t).width+12,x=clamp(geo.nqLab.x,L+w/2+2,L+pw-w/2-2),y=Math.max(T+11,geo.nqLab.y);g.fillStyle=dark?'rgba(20,26,40,.9)':'rgba(255,255,255,.92)';g.fillRect(x-w/2,y-9,w,18);g.fillStyle=mut;g.fillText(t,x,y+4)}
   g.restore();
   g.strokeStyle=dark?'#33405e':'#9aa6bd';g.lineWidth=1;g.strokeRect(L+.5,T+.5,pw-1,ph-1);
   // Streifen: Kategorie und Niederschlag
   const xs=smp.map((s,i)=>{const a=i?(smp[i-1].d+s.d)/2:0,b=i<smp.length-1?(s.d+smp[i+1].d)/2:D;return [X(a),X(b)]});
-  smp.forEach((s,i)=>{g.fillStyle=['#1f9d55','#1b6fe6','#d81b1b','#b5179e'][s.cat];g.fillRect(xs[i][0],T+ph+3,xs[i][1]-xs[i][0]+0.6,6)});
+  smp.forEach((s,i)=>{g.fillStyle=s.ceilNQ&&!s.cat?'#9aa6bd':['#1f9d55','#1b6fe6','#d81b1b','#b5179e'][s.cat];g.fillRect(xs[i][0],T+ph+3,xs[i][1]-xs[i][0]+0.6,6)});
   for(let j=0;j<F.W;j++){const p=F.pr[j];const x=X(j/(F.W-1)*D)-pw/(F.W-1)/2;g.fillStyle=p<0.05?(dark?'#1a2236':'#eef2f8'):p<0.5?'#9cc9f5':p<2?'#3b8ae0':'#0b4fbf';g.fillRect(x,T+ph+11,pw/(F.W-1)+0.6,6)}
   g.fillStyle=mut;g.font='9px Inter,sans-serif';g.textAlign='right';g.fillText('Kat.',L-4,T+ph+9);g.fillText('Nds.',L-4,T+ph+17);
   // Achsen
@@ -18114,13 +18187,14 @@ function probe(ev){
   const d=(x-geo.L)/geo.pw*geo.D,h=(geo.T+geo.ph-y)/geo.ph*S.top;
   let s=S.samples[0];for(const q of S.samples)if(Math.abs(q.d-d)<Math.abs(s.d-d))s=q;
   const b=clamp(Math.round(h/BIN),0,S.nb-1);geo.cross={x,y};draw();mapPos(s);
-  if(s.IC[b]===255){$('probe').textContent='NM '+fmt(s.d)+' · Gelände bis '+fmt(s.ter)+' ft';return}
+  if(s.IC[b]===255){$('probe').textContent='NM '+fmt(s.d)+' · '+(b*BIN<s.ter?'Gelände bis '+fmt(s.ter)+' ft':fl(b*BIN)+' · nicht abgefragt (Datensparen)');return}
   const ws=Math.hypot(s.U[b],s.V[b]),wd=(Math.atan2(-s.U[b],-s.V[b])/D2R+360)%360;
   $('probe').innerHTML='<b>NM '+fmt(s.d)+' · '+tloc(s.t)+' · '+fl(b*BIN)+'</b><br>'+Math.round(s.T[b])+' °C · Feuchte '+Math.round(s.RH[b])+' % · Bewölkung '+Math.round(s.CC[b])+' % · Wind '+String(Math.round(wd/10)*10).padStart(3,'0')+'°/'+Math.round(ws)+' kt<br>Vereisung <span class="sev'+s.IC[b]+'">'+SEVTXT[s.IC[b]]+'</span> · Turbulenz <span class="sev'+s.TB[b]+'">'+SEVTXT[s.TB[b]]+'</span>'+(s.TB[b]?' ('+esc(WHYTXT(s.WHY[b]))+')':'')+' · Gelände '+fmt(s.ter)+' ft'+(s.cape>=100?' · CAPE '+Math.round(s.cape):'');
 }
 cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')showTip(null)});cv.addEventListener('pointerdown',probe);cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='mouse')probe(e)});
 const ro=new ResizeObserver(()=>draw());ro.observe(cv);
-$('tog').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){show[k]=e.target.checked?1:0;draw()}});
+{const r=document.querySelector('#tog input[data-k=real]');try{r.checked=show.real=localStorage.getItem('sw.real')==='1'?1:0}catch(e){}}
+$('tog').addEventListener('change',e=>{const k=e.target.dataset.k;if(k){show[k]=e.target.checked?1:0;if(k==='real')try{localStorage.setItem('sw.real',show.real?'1':'0')}catch(x){}draw()}});
 
 
 /* ---------- Karte ---------- */
@@ -18136,7 +18210,7 @@ function setOaip(){if(!MAP)return;if(OAIP){MAP.removeLayer(OAIP);OAIP=null}const
 function kindCol(k){k=k||'';return /Flugplatz/.test(k)?'#1240e0':/VOR|TACAN/.test(k)?'#0b8a4a':/NDB/.test(k)?'#8a5a20':/DME/.test(k)?'#0b8a4a':'#111'}
 function renderMap(st){
   if(typeof L==='undefined'){$('map').textContent='Kartenbibliothek konnte nicht geladen werden (keine Internetverbindung?).';return}
-  if(!MAP){MAP=L.map('map',{zoomControl:true,attributionControl:true});setBase();setOaip();ML=L.layerGroup().addTo(MAP)}
+  if(!MAP){MAP=L.map('map',{zoomControl:true,attributionControl:true});MAP.attributionControl.setPrefix('<a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a>');setBase();setOaip();ML=L.layerGroup().addTo(MAP)}
   ML.clearLayers();MAP.invalidateSize();
   const smp=st.samples,hz=st.hz;
   // Route in Abschnitten, eingefärbt nach Gefahr auf dem Profil
@@ -18451,7 +18525,10 @@ async function optimize(){
     // 2. Wetter auf dem Raster
     const tas0=P?cruiseTas(P,set,9000,0):(+$('tas').value||150),tEnd=t0+D*(1+kOut)/tas0*3600e3*1.3+3600e3;
     msg('Lade Wetterdaten für '+nodes.length+' Rasterpunkte…');
-    const top=altCap+2000,H=await weatherFor(nodes,Math.floor(t0/3600e3)*3600e3,Math.ceil(tEnd/3600e3)*3600e3,MDL(),top,f=>msg('Lade Wetterdaten… '+Math.round(f*100)+' %'));
+    const DS=DSAVE(),capEff=DS?Math.min(altCap,maxUser+DSR):altCap,minCand=ifr?3000:2500,top=altCap+2000;
+    // Datensparen: nur das Höhenband der möglichen Reiseflughöhen ±4000 ft, 20 km um Abflug und Ziel ab Boden
+    const oband=DS?((n)=>[(gcDist(A,n)<=APTR||gcDist(n,B)<=APTR)?0:Math.max(minCand,(n.ter||0)+500)-DSR,capEff]):top;
+    const H=await weatherFor(nodes,Math.floor(t0/3600e3)*3600e3,Math.ceil(tEnd/3600e3)*3600e3,MDL(),oband,f=>msg('Lade Wetterdaten… '+Math.round(f*100)+' %'));
     nodes.forEach((n,i)=>{n.H=H[i];n.dA=gcDist(A,n)});
     // 3. Lufträume (openAIP)
     let AS=null,asNote='';const bb={la0:Math.min(...nodes.map(n=>n.lat))-0.2,la1:Math.max(...nodes.map(n=>n.lat))+0.2,lo0:Math.min(...nodes.map(n=>n.lon))-0.2,lo1:Math.max(...nodes.map(n=>n.lon))+0.2};
@@ -18459,8 +18536,8 @@ async function optimize(){
     const NM=new Map(),nearest=p=>{const key=(p.lat*20|0)+','+(p.lon*20|0);if(NM.has(key))return NM.get(key);let b=nodes[0],bd=1e9;for(const n of nodes){const d=(n.lat-p.lat)**2+((n.lon-p.lon)*Math.cos(p.lat*D2R))**2;if(d<bd){bd=d;b=n}}NM.set(key,b);return b};
     // 4. Kandidaten-Höhen nach Halbkreisregel (Gesamtkurs), bis zur Höchsthöhe des Profils; über der Max. Reiseflughöhe nur als gekennzeichnete Alternative
     const odd=brg0<180,altsAll=[];
-    if(ifr){for(let h=3000;h<=altCap;h+=1000){if((Math.round(h/1000)%2===1)===odd)altsAll.push(h)}}
-    else{for(let h=2500;h<=altCap;h+=1000){if((Math.floor(h/1000)%2===1)===odd)altsAll.push(h)}}
+    if(ifr){for(let h=3000;h<=capEff;h+=1000){if((Math.round(h/1000)%2===1)===odd)altsAll.push(h)}}
+    else{for(let h=2500;h<=capEff;h+=1000){if((Math.floor(h/1000)%2===1)===odd)altsAll.push(h)}}
     const altsIn=altsAll.filter(h=>h<=maxUser);
     // 5. Knoten des Graphen: VFR Rasterpunkte, IFR Funkfeuer und Wegpunkte im Korridor
     const inEl=(p,kk)=>gcDist(A,p)+gcDist(p,B)<=D*(1+kk)+0.5;
@@ -18531,13 +18608,13 @@ async function optimize(){
     // c) Falls seitlich nichts anderes möglich ist: gleiche Strecke in anderer Höhe
     if(chosen.length<3){const more=[...base,...altsAll.filter(h=>!altsIn.includes(h)).map(h=>solve(h,false,null)).filter(Boolean)].sort((a,b)=>(a.over-b.over)||(a.score-b.score));
       for(const r of more){if(chosen.length>=3)break;if(!chosen.some(c=>c.h===r.h&&sep(c,r)<minSep))chosen.push(r)}}
-    if(!chosen.length){msg(altsAll.length?'Keine gültige Route gefunden, auch nicht mit größerem Umweg oder bis zur Höchsthöhe des Profils ('+fl(altCap)+'). Bitte Flugregeln, Profil oder Strecke prüfen.':'Keine Höhe nach der Halbkreisregel möglich.');return}
+    if(!chosen.length){msg(altsAll.length?'Keine gültige Route gefunden, auch nicht mit größerem Umweg oder bis '+(capEff<altCap?fl(capEff)+' (Datensparen: Max. Reiseflughöhe + 4000 ft – für mehr Höhen Datensparen ausschalten)':'zur Höchsthöhe des Profils ('+fl(altCap)+')')+'. Bitte Flugregeln, Profil oder Strecke prüfen.':'Keine Höhe nach der Halbkreisregel möglich.');return}
     // Nachprüfung: Das Suchraster ist grob (12–30 NM), kleine Gewitterzellen oder Vereisungsgebiete können dazwischen liegen.
     // Jeder Vorschlag wird deshalb wie bei der normalen Berechnung alle ~4 NM mit eigenen Wetterdaten bewertet.
     msg('Prüfe die Vorschläge im Detail…');
     for(const r of chosen){
       const sm=[];for(let j=0;j<r.path.length-1;j++){const a=r.path[j],b=r.path[j+1],L=gcDist(a,b),m=Math.max(1,Math.ceil(L/4));for(let s=0;s<m;s++)sm.push({...gcInt(a,b,(s+0.5)/m),seg:L/m,tr:brg(a,b)*D2R})}
-      const ter=await terrain(sm),HW=await weatherFor(sm,Math.floor(t0/3600e3)*3600e3,Math.ceil(tEnd/3600e3)*3600e3,MDL(),top,()=>{});
+      const ter=await terrain(sm),HW=await weatherFor(sm,Math.floor(t0/3600e3)*3600e3,Math.ceil(tEnd/3600e3)*3600e3,MDL(),DS?((q,i)=>[(gcDist(A,q)<=APTR||gcDist(q,B)<=APTR)?0:Math.max(minCand,ter[i]+500)-DSR,r.h+DSR]):top,()=>{});
       const h=r.h,hz={ice:0,iceCD:0,tb:0,ts:0,fz:0,cl:0,gr:0,wa:0,as:r.hz.as};let c=0,t=t0,dA=0,T=0;
       sm.forEach((q,i)=>{dA+=q.seg/2;const hq=Math.min(h,climbH(dA),eB+1500+(r.L-dA)*dpn),cr=hq>=h-1,x=cellAt(HW[i],t,Math.max(hq,ter[i]+500),ter[i]);dA+=q.seg/2;if(!x)return;
         const tas=P?cruiseTas(P,set,hq,x.T-isaT(hq)):tas0,gs=Math.max(50,tas+x.u*Math.sin(q.tr)+x.v*Math.cos(q.tr)),dt=q.seg/gs*60;t+=dt*60e3;T+=dt;
@@ -18689,7 +18766,10 @@ async function calc(){
     const tEnd=samples.at(-1).t+Math.max(2*3600e3,(samples.at(-1).t-t0)*0.6);
     status('Lade Modelldaten…');
     const fa=Math.floor(t0/3600e3)*3600e3,fb=Math.ceil(tEnd/3600e3)*3600e3;
-    st.H=await weatherFor(samples,fa,fb,MDL(),top,f=>status('Lade Modelldaten… '+Math.round(f*100)+' %'));
+    // Datensparen: Höhenband ±4000 ft um das geplante Profil, 20 km um Abflug und Ziel ab Boden; sonst volles Band bis „Schnitt bis“
+    st.dsave=DSAVE();
+    const band=st.dsave?(s=>[(s.d<=APTR||D-s.d<=APTR)?0:Math.max(s.alt,s.ter)-DSR,s.alt+DSR]):top;
+    st.H=await weatherFor(samples,fa,fb,MDL(),band,f=>status('Lade Modelldaten… '+Math.round(f*100)+' %'));
     if(my!==RUN)return;
     {const mid=samples[Math.floor(samples.length/2)];if(column(st.H[Math.floor(samples.length/2)],mid.t||t0).length<3)throw new Error('Das gewählte Modell liefert für diesen Zeitpunkt keine Höhendaten. Bitte „ECMWF IFS“ oder „NOAA GFS“ wählen.')}
     if(st.H.length!==samples.length)throw new Error('Unvollständige Modelldaten.');
@@ -18708,7 +18788,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();calc()});
 
 /* ---------- Synchronisierung über den Server (Netlify Function /api/sync) ---------- */
 (function(){
-const KEYS=['sw.acft','sw.acsel','sw.perf','sw.oaip','sw.water','sw.lang','sw.base'],API='/api/sync';
+const KEYS=['sw.acft','sw.acsel','sw.perf','sw.oaip','sw.water','sw.dsave','sw.real','sw.lang','sw.base'],API='/api/sync';
 const g=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const $$=id=>document.getElementById(id);
 const st=(t,err)=>{const e=$$('syncst');e.textContent=t;e.style.color=err?'#e0803a':''};
@@ -18737,6 +18817,7 @@ show();
     sessionStorage.removeItem('sw.syncreload');if(lt>(d.ts||0)+1000)await push();else st('Synchronisiert.')}
   catch(e){st('Server nicht erreichbar – Profile bleiben vorerst nur auf diesem Gerät.',1)}})();
 })();
+{const dc=document.getElementById('dsave');try{const v=localStorage.getItem('sw.dsave');if(v!=null)dc.checked=v==='1'}catch(e){}dc.addEventListener('change',()=>{try{localStorage.setItem('sw.dsave',dc.checked?'1':'0')}catch(e){}})}
 {const wc=document.getElementById('water');try{wc.checked=localStorage.getItem('sw.water')==='1'}catch(e){}wc.addEventListener('change',()=>{try{localStorage.setItem('sw.water',wc.checked?'1':'0')}catch(e){}})}
 {const ls=document.getElementById('lang');ls.value=window.LANG;ls.addEventListener('change',()=>setLang(ls.value))}
 </script>
