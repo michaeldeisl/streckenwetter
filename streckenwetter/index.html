@@ -305,7 +305,7 @@ html body .acrow{grid-template-columns:minmax(0,1fr)}html body .acrow details{ma
 .top h1{font-size:clamp(26px,5vw,38px)}
 .top p{margin:4px 0 0;opacity:.85;font-size:14px}
 </style>
-<header class="top"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h1>Streckenwetter Advanced</h1><select id="lang" data-noi18n aria-label="Sprache / Language" style="flex:none;width:auto;font-size:14px;padding:4px 6px;border-radius:6px"><option value="de">Deutsch</option><option value="en">English</option></select></div><p style="font-size:12px;opacity:.7;margin:2px 0 0">Version 20.12.2026 h</p><p>Vertikalschnitt entlang deiner Route: Wolken, Vereisung, Turbulenz, Wind und Gelände. Prototyp zum Testen.</p></div></header>
+<header class="top"><div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h1>Streckenwetter Advanced</h1><select id="lang" data-noi18n aria-label="Sprache / Language" style="flex:none;width:auto;font-size:14px;padding:4px 6px;border-radius:6px"><option value="de">Deutsch</option><option value="en">English</option></select></div><p style="font-size:12px;opacity:.7;margin:2px 0 0">Version 20.12.2026 i</p><p>Vertikalschnitt entlang deiner Route: Wolken, Vereisung, Turbulenz, Wind und Gelände. Prototyp zum Testen.</p></div></header>
 <div id="simbar" hidden style="background:#b45309;color:#fff;padding:10px 0;font-weight:600;position:sticky;top:0;z-index:1000"><div class="wrap">TESTMODUS – simulierte Wetterlage, keine echten Daten. Nicht für die Flugplanung verwenden.</div></div>
 
 <style>
@@ -18148,12 +18148,16 @@ function draw(){
   // Mindesthöhe (IFR)
   if(st.msa){g.strokeStyle='#b3541e';g.lineWidth=2;g.setLineDash([8,4]);g.beginPath();smp.forEach((s,i)=>{const y=Y(Math.min(s.msa,st.top)),xa=i?(X(smp[i-1].d)+X(s.d))/2:X(0),xb=i<smp.length-1?(X(s.d)+X(smp[i+1].d))/2:X(D);i?g.lineTo(xa,y):g.moveTo(xa,y);g.lineTo(xb,y)});g.stroke();g.setLineDash([]);
     const hs=st.msa.hi,yx=X(hs.d),yy=Y(Math.min(hs.msa,st.top));g.font='700 10px Inter,sans-serif';g.textAlign='center';const t='MSA '+fmt(hs.msa);const w=g.measureText(t).width+10;g.fillStyle='rgba(255,255,255,.92)';g.fillRect(clamp(yx-w/2,L+2,L+pw-w-2),yy-16,w,14);g.fillStyle='#b3541e';g.fillText(t,clamp(yx,L+2+w/2,L+pw-w/2-2),yy-5)}
-  // Amtliche Warnungen (SIGMET): Kasten über Strecke und Höhenband, deutlich anders als die Modellflächen
-  if(st.sig&&st.sig.state==='ok')for(const x of st.sig.hits){const col=x.st==='hit'?'#d81b1b':x.st==='near'?'#e07000':(dark?'#8d96ab':'#7a8399'),x0=X(x.d0),x1=X(x.d1),y0=Y(Math.min(x.t,st.top)),y1=Y(Math.max(0,x.b));
-    if(x.b>=st.top)continue;g.save();g.globalAlpha=x.st==='time'?0.55:1;g.fillStyle=x.st==='hit'?'rgba(216,27,27,.08)':'rgba(0,0,0,0)';g.fillRect(x0,y0,x1-x0,y1-y0);
-    g.setLineDash([9,5]);g.lineWidth=2.5;g.strokeStyle=col;g.strokeRect(x0+1,y0+1,x1-x0-2,y1-y0-2);g.setLineDash([]);
-    const t='SIGMET '+sigName(x.s)+(x.st==='time'?' · gilt nicht zur Flugzeit':'');g.font='700 11px Inter,sans-serif';g.textAlign='left';const w=Math.min(g.measureText(t).width+10,Math.max(60,x1-x0-4));
-    g.fillStyle=col;g.fillRect(x0+2,y0+2,w,17);g.fillStyle='#fff';g.save();g.beginPath();g.rect(x0+2,y0+2,w,17);g.clip();g.fillText(t,x0+7,y0+14.5);g.restore();g.restore()}
+  // Amtliche Warnungen (SIGMET): Kasten über Strecke und Höhenband, deutlich anders als die Modellflächen. Beschriftungen gestaffelt, damit sie sich nicht überdecken
+  if(st.sig&&st.sig.state==='ok'){const col=x=>x.st==='hit'?'#d81b1b':x.st==='near'?'#e07000':(dark?'#8d96ab':'#7a8399'),bx=[];
+    for(const x of st.sig.hits){if(x.b>=st.top)continue;const x0=X(x.d0),x1=X(x.d1),y0=Y(Math.min(x.t,st.top)),y1=Y(Math.max(0,x.b));bx.push({x,x0,x1,y0,y1});
+      g.save();g.globalAlpha=x.st==='time'?0.55:1;g.fillStyle=x.st==='hit'?'rgba(216,27,27,.08)':'rgba(0,0,0,0)';g.fillRect(x0,y0,x1-x0,y1-y0);
+      g.setLineDash([9,5]);g.lineWidth=2.5;g.strokeStyle=col(x);g.strokeRect(x0+1,y0+1,x1-x0-2,y1-y0-2);g.restore()}
+    g.font='700 11px Inter,sans-serif';g.textAlign='left';const placed=[];
+    for(const b of bx.sort((p,q)=>p.y0-q.y0||p.x0-q.x0)){const x=b.x,t='SIGMET '+sigName(x.s)+(x.st==='time'?' · gilt nicht zur Flugzeit':'');
+      const w=g.measureText(t).width+10,lx=clamp(b.x0+2,L+2,L+pw-w-2);let ly=b.y0+2;
+      while(placed.some(r=>lx<r.x+r.w+3&&lx+w+3>r.x&&ly<r.y+r.h+2&&ly+17+2>r.y))ly+=19;
+      placed.push({x:lx,y:ly,w,h:17});g.save();g.globalAlpha=x.st==='time'?0.7:1;g.fillStyle=col(x);g.fillRect(lx,ly,w,17);g.fillStyle='#fff';g.fillText(t,lx+5,ly+12.5);g.restore()}}
   // Profil
   g.lineJoin='round';g.strokeStyle='#fff';g.lineWidth=5.5;g.globalAlpha=.7;g.beginPath();smp.forEach((s,i)=>{const x=X(s.d),y=Y(Math.min(s.alt,st.top));i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.globalAlpha=1;
   g.strokeStyle='#c2185b';g.lineWidth=3;g.stroke();
